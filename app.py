@@ -21,13 +21,13 @@ def home_ibnu():
 @app.route('/login_ibnu', methods=['GET', 'POST'])
 def login_ibnu():
     if request.method == 'POST':
-        id_user_input = request.form['id_user_ibnu']
-        password_input = request.form['password_ibnu']
+        id_user_input_ibnu = request.form['id_user_ibnu']
+        password_input_ibnu = request.form['password_ibnu']
         
         conn = get_db_connection_ibnu()
         cursor = conn.cursor(dictionary=True)
         query = "SELECT * FROM user_ibnu WHERE id_user_ibnu = %s AND password_ibnu = %s"
-        cursor.execute(query, (id_user_input, password_input))
+        cursor.execute(query, (id_user_input_ibnu, password_input_ibnu))
         user = cursor.fetchone()
         cursor.close()
         conn.close()
@@ -50,18 +50,18 @@ def login_ibnu():
 @app.route('/register_ibnu', methods=['GET', 'POST'])
 def register_ibnu():
     if request.method == 'POST':
-        id_user = request.form['id_user_ibnu']
-        nama = request.form['nama_ibnu']
-        password = request.form['password_ibnu']
+        id_user_ibnu = request.form['id_user_ibnu']
+        nama_ibnu = request.form['nama_ibnu']
+        password_ibnu = request.form['password_ibnu']
         
         conn = get_db_connection_ibnu()
         cursor = conn.cursor()
         try:
-            # Simpan ke tabel user
+            # simpan ke tabel user
             cursor.execute("INSERT INTO user_ibnu (id_user_ibnu, nama_ibnu, role_ibnu, password_ibnu) VALUES (%s, %s, 'nasabah', %s)", 
-                           (id_user, nama, password))
-            # Buat record saldo awal
-            cursor.execute("INSERT INTO saldo_ibnu (id_user_ibnu, saldo_ibnu) VALUES (%s, 0)", (id_user,))
+                           (id_user_ibnu, nama_ibnu, password_ibnu))
+            # buat record saldo awal
+            cursor.execute("INSERT INTO saldo_ibnu (id_user_ibnu, saldo_ibnu) VALUES (%s, 0)", (id_user_ibnu,))
             conn.commit()
             flash('Registrasi Berhasil! Silakan Login.')
             return redirect(url_for('login_ibnu'))
@@ -75,7 +75,7 @@ def register_ibnu():
 
 @app.route('/admin/dashboard')
 def admin_dashboard_ibnu():
-    # Proteksi: Hanya role admin yang bisa masuk
+    # hanya admin yang boleh masuk
     if 'id_user_ibnu' not in session or session.get('role_ibnu') != 'admin':
         flash('Akses ditolak! Halaman ini hanya untuk Admin.')
         return redirect(url_for('login_ibnu'))
@@ -83,7 +83,6 @@ def admin_dashboard_ibnu():
     conn = get_db_connection_ibnu()
     cursor = conn.cursor(dictionary=True)
 
-    # 1. Ambil Semua Daftar Nasabah & Saldo mereka
     query_nasabah = """
         SELECT u.id_user_ibnu, u.nama_ibnu, s.saldo_ibnu 
         FROM user_ibnu u 
@@ -93,7 +92,7 @@ def admin_dashboard_ibnu():
     cursor.execute(query_nasabah)
     daftar_nasabah_ibnu = cursor.fetchall()
 
-    # 2. Ambil Semua Log Kegiatan (Riwayat Transaksi dari semua nasabah)
+    # log kegiatan
     query_log = """
         SELECT t.tanggal_setor_ibnu, u.nama_ibnu, j.nama_jenis_ibnu, t.jumlah_unit_ibnu, t.total_harga_ibnu 
         FROM transaksi_setor_ibnu t
@@ -116,16 +115,15 @@ def dashboard_ibnu():
     if 'id_user_ibnu' not in session:
         return redirect(url_for('login_ibnu'))
 
-    id_user = session['id_user_ibnu']
+    id_user_ibnu = session['id_user_ibnu']
     conn = get_db_connection_ibnu()
     cursor = conn.cursor(dictionary=True)
 
-    # Ambil Data Saldo
-    cursor.execute("SELECT saldo_ibnu FROM saldo_ibnu WHERE id_user_ibnu = %s", (id_user,))
-    data_saldo = cursor.fetchone()
-    saldo = data_saldo['saldo_ibnu'] if data_saldo else 0
+    cursor.execute("SELECT saldo_ibnu FROM saldo_ibnu WHERE id_user_ibnu = %s", (id_user_ibnu,))
+    data_saldo_ibnu = cursor.fetchone()
+    saldo_ibnu = data_saldo_ibnu['saldo_ibnu'] if data_saldo_ibnu else 0
 
-    # Ambil Riwayat Setor
+    # riwayat stor
     query_history = """
         SELECT t.tanggal_setor_ibnu, j.nama_jenis_ibnu, t.jumlah_unit_ibnu, t.total_harga_ibnu 
         FROM transaksi_setor_ibnu t 
@@ -133,12 +131,12 @@ def dashboard_ibnu():
         WHERE t.id_user_ibnu = %s 
         ORDER BY t.tanggal_setor_ibnu DESC
     """
-    cursor.execute(query_history, (id_user,))
+    cursor.execute(query_history, (id_user_ibnu,))
     history = cursor.fetchall()
 
     cursor.close()
     conn.close()
-    return render_template('index_ibnu.html', nama_ibnu=session['nama_ibnu'], saldo_ibnu=saldo, list_transaksi_ibnu=history)
+    return render_template('index_ibnu.html', nama_ibnu=session['nama_ibnu'], saldo_ibnu=saldo_ibnu, list_transaksi_ibnu=history)
 
 @app.route('/logout_ibnu')
 def logout_ibnu():
