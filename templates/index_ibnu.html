@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard - Ibnu</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style_ibnu.css') }}">
+</head>
+<body>
+    <div class="container_ibnu">
+        <header_ibnu>
+            <div class="user_info_ibnu">
+                <h1>Bank Sampah</h1>
+                <p>Halo, <strong>{{ nama_ibnu }}</strong>!</p>
+            </div>
+            <div class="nav_ibnu">
+                <a href="/logout_ibnu" class="logout_btn_ibnu" onclick="return confirm('Yakin ingin keluar?')">Logout</a>
+            </div>
+        </header_ibnu>
+
+        <div class="card_ibnu">
+            <h3>Total Saldo Anda</h3>
+            <p class="saldo_text_ibnu">Rp {{ "{:,}".format(saldo_ibnu) }}</p>
+        </div>
+
+        <section class="history_ibnu">
+            <h2>Riwayat Setoran Terakhir</h2>
+            <table>
+                <thead>
+                    <tr>
+                        <th>Tanggal</th>
+                        <th>Jenis Sampah</th>
+                        <th>Jumlah</th>
+                        <th>Total Harga</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for transaksi_ibnu in list_transaksi_ibnu %}
+                    <tr>
+                        <td>{{ transaksi_ibnu.tanggal_setor_ibnu }}</td>
+                        <td>{{ transaksi_ibnu.nama_jenis_ibnu }}</td>
+                        <td>{{ transaksi_ibnu.jumlah_unit_ibnu }} unit</td>
+                        <td>Rp {{ "{:,}".format(transaksi_ibnu.total_harga_ibnu) }}</td>
+                    </tr>
+                    {% else %}
+                    <tr>
+                        <td colspan="4" style="text-align: center;">Belum ada riwayat transaksi.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+    </div>
+</body>
+</html>
